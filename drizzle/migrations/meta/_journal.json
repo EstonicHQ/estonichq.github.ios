@@ -8,6 +8,13 @@
       "when": 1795489685089,
       "tag": "0000_create_profiles_and_username_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795493281811,
+      "tag": "0001_signup_codes_and_avatars",
+      "breakpoints": true
     }
   ]
 }
