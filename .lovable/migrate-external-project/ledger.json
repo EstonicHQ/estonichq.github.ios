@@ -1,17 +1,89 @@
 {
   "source": "code-archive (EstonicHQ.github.io-main.zip, Bolt-generated Vite + React app 'Estonic ID')",
   "capabilities": [
-    {"capability": "code", "source": "src/App.tsx placeholder screen + src/lib auth library", "outcome": "migrate", "status": "pending", "next_action": "Port placeholder screen to / and auth library to TanStack Start"},
-    {"capability": "schema", "source": "migrations/*.sql: public.profiles + is_username_available + get_email_for_username", "outcome": "migrate", "status": "pending", "next_action": "Recreate in Lovable Cloud"},
-    {"capability": "records", "source": "Supabase public.profiles (no export attached)", "outcome": "migrate", "status": "pending", "next_action": "Request CSV export of profiles from Supabase after preview"},
-    {"capability": "auth identities", "source": "Supabase Auth users (no export attached)", "outcome": "migrate", "status": "pending", "next_action": "Request user export (ids + emails) after preview; first-login verify + new password"},
-    {"capability": "authorization", "source": "Owner-only RLS on profiles", "outcome": "migrate", "status": "pending", "next_action": "Recreate owner-scoped policies"},
-    {"capability": "username sign-in", "source": "get_email_for_username RPC callable by anon", "outcome": "migrate (hardened: server-side lookup, email never returned)", "status": "pending", "next_action": "Implement server function"},
-    {"capability": "uploaded file bytes", "source": "none detected", "outcome": "not applicable", "status": "verified", "next_action": "none"},
-    {"capability": "external providers", "source": "none besides Supabase", "outcome": "not applicable", "status": "verified", "next_action": "none"},
-    {"capability": "public endpoints / webhooks / schedules", "source": "none detected", "outcome": "not applicable", "status": "verified", "next_action": "none"},
-    {"capability": "secrets", "source": "VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (replaced auth/db provider)", "outcome": "replaced by Lovable Cloud config", "status": "pending", "next_action": "none needed from user"},
-    {"capability": "cutover", "source": ".github/workflows/deploy.yml (GitHub Pages hosting)", "outcome": "replace with Lovable publishing", "status": "pending", "next_action": "User publishes in Lovable; disable GitHub Pages workflow when ready"},
-    {"capability": "verification", "source": "-", "outcome": "verify", "status": "pending", "next_action": "Build, schema, auth flows"}
+    {
+      "capability": "code",
+      "source": "src/App.tsx placeholder screen + src/lib auth library",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none \u2014 placeholder replaced by home, sign-in/create-account, password reset and account pages at user's request"
+    },
+    {
+      "capability": "schema",
+      "source": "migrations/*.sql: public.profiles + is_username_available + get_email_for_username",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "records",
+      "source": "Supabase public.profiles (no export attached)",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Waiting on CSV export of profiles from the old backend"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Supabase Auth users (no export attached)",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Waiting on user export (ids, emails); imported users verify email and set a new password via 'Forgot password?'"
+    },
+    {
+      "capability": "authorization",
+      "source": "Owner-only RLS on profiles",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none \u2014 own-profile-only read/update checked; signed-out visitors read nothing"
+    },
+    {
+      "capability": "username sign-in",
+      "source": "get_email_for_username RPC callable by anon",
+      "outcome": "migrate (hardened: server-side lookup, email never returned)",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "none detected",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "external providers",
+      "source": "none besides Supabase",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "public endpoints / webhooks / schedules",
+      "source": "none detected",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "secrets",
+      "source": "VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (replaced auth/db provider)",
+      "outcome": "replaced by Lovable Cloud config",
+      "status": "verified",
+      "next_action": "none \u2014 old keys not needed"
+    },
+    {
+      "capability": "cutover",
+      "source": ".github/workflows/deploy.yml (GitHub Pages hosting)",
+      "outcome": "replace with Lovable publishing",
+      "status": "pending",
+      "next_action": "Publish in Lovable, then turn off the GitHub Pages deploy workflow"
+    },
+    {
+      "capability": "verification",
+      "source": "-",
+      "outcome": "verify",
+      "status": "partial",
+      "next_action": "Sign-up email delivery and password-reset email link not exercised (real inbox needed)"
+    }
   ]
 }

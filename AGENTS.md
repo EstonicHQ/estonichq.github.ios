@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Username sign-in resolves the email inside the `signInWithUsername` server function and returns only session tokens; never add a browser-callable username→email lookup. Why: it would let anyone harvest account emails.
+- Profiles (`public.profiles`) are created by the `on_auth_user_created` trigger from sign-up metadata (`username`, `display_name`), not by client inserts. Why: the client has no session until email confirmation, so client-side creation silently fails.
+- Signed-in-only pages live under `src/routes/_authenticated/`; shared account rules (username format, password length) live in `src/lib/auth-types.ts` and are covered by `src/test/auth-rules.test.ts`.
