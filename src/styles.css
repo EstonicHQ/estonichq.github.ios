@@ -151,5 +151,16 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    letter-spacing: 0;
   }
+}
+
+@keyframes code-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.code-shake { animation: code-shake 360ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .code-shake { animation: none; }
 }

@@ -18,28 +18,34 @@ export type Database = {
         Row: {
           attempts: number
           code_hash: string
+          consumed_at: string | null
           created_at: string
           email: string
           expires_at: string
           sent_at: string
+          signup_token_hash: string | null
           user_id: string
         }
         Insert: {
           attempts?: number
           code_hash: string
+          consumed_at?: string | null
           created_at?: string
           email: string
           expires_at: string
           sent_at?: string
+          signup_token_hash?: string | null
           user_id: string
         }
         Update: {
           attempts?: number
           code_hash?: string
+          consumed_at?: string | null
           created_at?: string
           email?: string
           expires_at?: string
           sent_at?: string
+          signup_token_hash?: string | null
           user_id?: string
         }
         Relationships: []
@@ -76,6 +82,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_signup_code: {
+        Args: { p_code_hash: string; p_user_id: string }
+        Returns: string
+      }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
     }
     Enums: {

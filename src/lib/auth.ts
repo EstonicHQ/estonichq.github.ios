@@ -96,7 +96,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, username, display_name, created_at, updated_at")
+    .select("id, username, display_name, created_at, updated_at, avatar_path")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw new Error(error.message);

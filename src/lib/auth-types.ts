@@ -4,6 +4,7 @@ export type Profile = {
   display_name: string;
   created_at: string;
   updated_at: string;
+  avatar_path: string | null;
 };
 
 export type AuthResult = {
