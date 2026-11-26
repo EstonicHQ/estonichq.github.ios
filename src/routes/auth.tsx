@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,15 @@ type Mode = "signin" | "signup" | "forgot";
 
 function AuthPage() {
   const [mode, setMode] = useState<Mode>("signin");
+  const navigate = useNavigate();
+
+  // Returning from the "Verify Email" link signs the user in here.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) void navigate({ to: "/account" });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [navigate]);
 
   if (mode === "forgot") {
     return (

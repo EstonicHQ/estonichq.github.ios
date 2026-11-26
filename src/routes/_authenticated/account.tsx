@@ -7,6 +7,7 @@ import { getCurrentProfile, signOut } from "@/lib/auth";
 
 import { supabase } from "@/integrations/supabase/client";
 import { avatarInitial } from "@/lib/signup-rules";
+import { takePendingAvatar } from "@/lib/pending-avatar";
 
 const profileQuery = queryOptions({ queryKey: ["profile"], queryFn: getCurrentProfile });
 
@@ -44,6 +45,21 @@ function AccountPage() {
     }
     return () => { active = false; };
   }, [profile?.avatar_path]);
+
+  useEffect(() => {
+    const email = user.email;
+    if (!profile || profile.avatar_path || !email) return;
+    void (async () => {
+      const picture = await takePendingAvatar(email);
+      if (!picture) return;
+      const path = `${profile.id}/${crypto.randomUUID()}.webp`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, picture, { contentType: "image/webp" });
+      if (uploadError) { setError("Your picture could not be saved."); return; }
+      const { error: profileError } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", profile.id);
+      if (profileError) { await supabase.storage.from("avatars").remove([path]); setError("Your picture could not be saved."); return; }
+      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+    })();
+  }, [profile, user.email, queryClient]);
 
   async function onSignOut() {
     setBusy(true); setError(null);
