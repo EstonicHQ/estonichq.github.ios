@@ -1,23 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from '@tanstack/react-router';
-import { useServerFn } from '@tanstack/react-start';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { FormError } from '@/components/AuthShell';
 import { ProfilePicturePicker } from './ProfilePicturePicker';
 import { checkUsernameAvailability } from '@/lib/auth';
 import { validateSignUpInput } from '@/lib/auth-types';
-import { normalizeCode, validateCredentials } from '@/lib/signup-rules';
-import { beginSignup, verifySignup } from '@/lib/signup.functions';
+import { validateCredentials } from '@/lib/signup-rules';
+import { savePendingAvatar } from '@/lib/pending-avatar';
 import { supabase } from '@/integrations/supabase/client';
 
 export function SignupWizard() {
-  const navigate = useNavigate();
-  const begin = useServerFn(beginSignup);
-  const verify = useServerFn(verifySignup);
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,21 +19,23 @@ export function SignupWizard() {
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [picture, setPicture] = useState<Blob | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [code, setCode] = useState('');
-  const [shake, setShake] = useState(0);
+  const [sent, setSent] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sentAt, setSentAt] = useState(0);
 
-  async function sendCode() {
+  async function sendLink() {
     setBusy(true); setError(null);
     try {
-      const result = await begin({ data: { email, password, username, displayName } });
-      if (!result.ok) throw new Error(result.error);
-      setPendingId(result.pendingId); setSentAt(Date.now()); setCode('');
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not send your code.'); }
+      const values = validateSignUpInput({ email, password, username, displayName });
+      if (picture) await savePendingAvatar(values.email, picture);
+      const { error: signUpError } = sent
+        ? await supabase.auth.resend({ type: 'signup', email: values.email, options: { emailRedirectTo: `${window.location.origin}/auth` } })
+        : await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: `${window.location.origin}/auth`, data: { username: values.username, display_name: values.displayName } } });
+      if (signUpError) throw new Error(signUpError.message.includes('already registered') ? 'An account with this email already exists. Try signing in.' : signUpError.message);
+      setSent(true); setSentAt(Date.now()); setPassword(''); setConfirmation('');
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not send your email.'); }
     finally { setBusy(false); }
   }
 
@@ -53,36 +49,8 @@ export function SignupWizard() {
       if (available.error) throw new Error(available.error);
       if (!available.available) throw new Error('That username is already taken.');
       setStep(3);
-      await sendCode();
+      await sendLink();
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not continue.'); }
-    finally { setBusy(false); }
-  }
-
-  async function onVerify(event: FormEvent) {
-    event.preventDefault();
-    if (!pendingId || code.length !== 6) return;
-    setBusy(true); setError(null);
-    try {
-      const result = await verify({ data: { pendingId, code } });
-      if (!result.ok) { setCode(''); setShake((value) => value + 1); throw new Error(result.error); }
-      const { error: sessionError } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
-      if (sessionError) throw new Error('Your email was verified, but sign-in failed. Please sign in again.');
-      if (picture) {
-        const path = `${pendingId}/${crypto.randomUUID()}.webp`;
-        const { error: uploadError } = await supabase.storage.from('avatars').upload(path, picture, { contentType: 'image/webp' });
-        if (!uploadError) {
-          const { error: profileError } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', pendingId);
-          if (profileError) await supabase.storage.from('avatars').remove([path]);
-          if (profileError) setError('Your account is ready, but your picture could not be saved.');
-        } else setError('Your account is ready, but your picture could not be saved.');
-        if (uploadError) {
-          // Account is verified even if optional storage is temporarily unavailable.
-          const { toast } = await import('sonner'); toast.error('Your account is ready, but your picture could not be saved.');
-        }
-      }
-      setPassword(''); setConfirmation('');
-      await navigate({ to: '/account' });
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not verify your code.'); }
     finally { setBusy(false); }
   }
 
@@ -112,23 +80,16 @@ export function SignupWizard() {
         {step === 2 ? <Button type="button" variant="outline" size="icon" aria-label="Back to account details" disabled={busy} onClick={() => { setStep(1); setError(null); }}><ArrowLeft /></Button> : null}
         <Button type="submit" className="flex-1" disabled={busy}>{busy ? 'Sending…' : 'Next'}<ArrowRight /></Button>
       </div>
-    </form> : <form onSubmit={onVerify} className="space-y-5">
-      <div className="space-y-2 text-sm"><h2 className="text-lg font-semibold">Verify your email</h2><p className="break-words text-muted-foreground">{pendingId ? 'Enter the code sent to ' : 'Send a verification code to '}<span className="font-medium text-foreground">{email.trim().toLowerCase()}</span></p></div>
-      <div key={shake} className={shake ? 'code-shake' : ''}>
-        <Label htmlFor="verification-code" className="sr-only">Verification code</Label>
-        <InputOTP id="verification-code" maxLength={6} inputMode="text" pattern="[A-Za-z0-9]*" autoComplete="one-time-code" value={code} onChange={(value) => setCode(normalizeCode(value))} disabled={busy} containerClassName="justify-center">
-          <InputOTPGroup className="gap-2">{Array.from({ length: 6 }, (_, index) => <InputOTPSlot key={index} index={index} className="h-11 w-10 rounded-md border text-lg first:rounded-md last:rounded-md" />)}</InputOTPGroup>
-        </InputOTP>
-      </div>
+    </form> : <div className="space-y-5">
+      <div className="space-y-2 text-sm"><h2 className="text-lg font-semibold">Verify Your Email</h2><p className="break-words text-muted-foreground">{sent ? 'We sent a link to ' : 'Sending a link to '}<span className="font-medium text-foreground">{email.trim().toLowerCase()}</span>{sent ? '. Open it and press "Verify Email" to finish.' : '…'}</p></div>
       <FormError message={error} />
-      <Button type="submit" className="w-full" disabled={busy || !pendingId || code.length !== 6}>{busy ? 'Please wait…' : 'Verify'}</Button>
       <div className="flex items-center justify-between">
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setStep(2); setPendingId(null); setCode(''); setError(null); }}><ArrowLeft />Back</Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy || sent} onClick={() => { setStep(2); setError(null); }}><ArrowLeft />Back</Button>
         <Button type="button" variant="link" size="sm" disabled={busy} onClick={() => {
-          if (sentAt && Date.now() - sentAt < 60_000) { setError('Please wait one minute before requesting another code.'); return; }
-          void sendCode();
-        }}>{pendingId ? 'Resend code' : 'Send code'}</Button>
+          if (sentAt && Date.now() - sentAt < 60_000) { setError('Please wait one minute before requesting another email.'); return; }
+          void sendLink();
+        }}>{sent ? 'Resend email' : 'Send email'}</Button>
       </div>
-    </form>}
+    </div>}
   </div>;
 }
