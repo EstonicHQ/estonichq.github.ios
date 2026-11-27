@@ -11,9 +11,12 @@ export async function savePendingAvatar(email: string, picture: Blob): Promise<v
   try { localStorage.setItem(key(email), dataUrl); } catch { /* storage full: picture is optional */ }
 }
 
-export async function takePendingAvatar(email: string): Promise<Blob | null> {
+export async function readPendingAvatar(email: string): Promise<Blob | null> {
   const dataUrl = localStorage.getItem(key(email));
   if (!dataUrl) return null;
-  localStorage.removeItem(key(email));
   return (await fetch(dataUrl)).blob();
+}
+
+export function clearPendingAvatar(email: string): void {
+  localStorage.removeItem(key(email));
 }

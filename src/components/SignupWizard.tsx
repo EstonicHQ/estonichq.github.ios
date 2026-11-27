@@ -28,8 +28,10 @@ export function SignupWizard() {
   async function sendLink() {
     setBusy(true); setError(null);
     try {
-      const values = validateSignUpInput({ email, password, username, displayName });
-      if (picture) await savePendingAvatar(values.email, picture);
+      const values = sent
+        ? { email: email.trim().toLowerCase(), password: '', username, displayName }
+        : validateSignUpInput({ email, password, username, displayName });
+      if (!sent && picture) await savePendingAvatar(values.email, picture);
       const { error: signUpError } = sent
         ? await supabase.auth.resend({ type: 'signup', email: values.email, options: { emailRedirectTo: `${window.location.origin}/auth` } })
         : await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: `${window.location.origin}/auth`, data: { username: values.username, display_name: values.displayName } } });

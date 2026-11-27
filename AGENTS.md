@@ -36,3 +36,4 @@ use the editor.
 - Signed-in-only pages live under `src/routes/_authenticated/`; shared account rules (username format, password length) live in `src/lib/auth-types.ts` and are covered by `src/test/auth-rules.test.ts`.
 - Three-step sign-up verifies email with the built-in Cloud Auth confirmation link (`supabase.auth.signUp`, redirect to `/auth`), chosen by the owner because no owned sender domain exists. Why: the built-in sender needs no domain; a code-based email needs one.
 - The cropped picture waits in browser storage until the confirmation link signs the user in, then the account page uploads it to the user's private storage folder; account pictures use signed URLs. Why: pending accounts have no session and pictures should not be public.
+- Keep pending pictures until both upload and profile update succeed, and allow only one upload at a time. Why: failed or repeated account loads must not lose the selected picture.

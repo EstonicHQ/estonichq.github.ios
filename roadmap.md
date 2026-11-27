@@ -5,3 +5,4 @@
 - [x] Add password reset page (also used by imported users to set a new password)
 - [ ] Import existing users/profiles — waiting on export from the old backend
 - [x] Three-step sign-up with cropped private picture, email verification link and account summary
+- [ ] Finish verification-link signup checks, resend and picture recovery, then save the work

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { getCurrentProfile, signOut } from "@/lib/auth";
 
 import { supabase } from "@/integrations/supabase/client";
 import { avatarInitial } from "@/lib/signup-rules";
-import { takePendingAvatar } from "@/lib/pending-avatar";
+import { clearPendingAvatar, readPendingAvatar } from "@/lib/pending-avatar";
 
 const profileQuery = queryOptions({ queryKey: ["profile"], queryFn: getCurrentProfile });
 
@@ -34,6 +34,7 @@ function AccountPage() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const uploadingAvatar = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -48,16 +49,21 @@ function AccountPage() {
 
   useEffect(() => {
     const email = user.email;
-    if (!profile || profile.avatar_path || !email) return;
+    if (!profile || profile.avatar_path || !email || uploadingAvatar.current) return;
+    uploadingAvatar.current = true;
     void (async () => {
-      const picture = await takePendingAvatar(email);
-      if (!picture) return;
-      const path = `${profile.id}/${crypto.randomUUID()}.webp`;
-      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, picture, { contentType: "image/webp" });
-      if (uploadError) { setError("Your picture could not be saved."); return; }
-      const { error: profileError } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", profile.id);
-      if (profileError) { await supabase.storage.from("avatars").remove([path]); setError("Your picture could not be saved."); return; }
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      try {
+        const picture = await readPendingAvatar(email);
+        if (!picture) return;
+        const path = `${profile.id}/${crypto.randomUUID()}.webp`;
+        const { error: uploadError } = await supabase.storage.from("avatars").upload(path, picture, { contentType: "image/webp" });
+        if (uploadError) throw uploadError;
+        const { error: profileError } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", profile.id);
+        if (profileError) { await supabase.storage.from("avatars").remove([path]); throw profileError; }
+        clearPendingAvatar(email);
+        await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      } catch { setError("Your picture could not be saved. Refresh this page to try again."); }
+      finally { uploadingAvatar.current = false; }
     })();
   }, [profile, user.email, queryClient]);
 
