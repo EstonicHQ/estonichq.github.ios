@@ -56,12 +56,18 @@ export function SignupWizard() {
     finally { setBusy(false); }
   }
 
+  const filled = [email, password, confirmation].filter((v) => v.length > 0).length + (picture ? 1 : 0)
+    + [username, displayName].filter((v) => v.trim().length > 0).length + (step === 3 ? 1 : 0);
+
   return <div className="space-y-6">
-    <div className="grid grid-cols-3 gap-3" aria-label="Create account progress">
-      {['Account', 'Profile', 'Verify'].map((title, index) => <div key={title} className="space-y-2" aria-current={step === index + 1 ? 'step' : undefined}>
-        <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={step > index ? 100 : 0} className={`h-1 rounded-full ${step > index ? 'bg-primary' : 'bg-muted'}`} />
-        <p className={`text-xs ${step === index + 1 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{index + 1}. {title}</p>
-      </div>)}
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        <div role="progressbar" aria-label="Create account progress" aria-valuemin={0} aria-valuemax={7} aria-valuenow={filled} className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${(filled / 7) * 100}%` }} />
+        </div>
+        <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{filled}/7</span>
+      </div>
+      <p className="text-center text-sm font-medium" aria-live="polite">{['Account', 'Profile', 'Verification'][step - 1]}</p>
     </div>
     {step < 3 ? <form onSubmit={next} className="space-y-4">
       {step === 1 ? <>
