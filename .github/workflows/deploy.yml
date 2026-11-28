@@ -36,21 +36,19 @@ jobs:
           cd "$SUBFOLDER"
           npm install
 
-      - name: Build Application Frontend directly
+      - name: Build Application Frontend
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
           # Force Vite to compile only the client frontend bundle, skipping the server step
-          npx vite build
+          npx vite build --ssr false
 
       - name: Prepare Assets for GitHub Pages
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
-          # Locate standard compilation paths
           TARGET_DIR=""
           if [ -d "dist" ]; then TARGET_DIR="dist";
           elif [ -d "build" ]; then TARGET_DIR="build";
           elif [ -d "public" ]; then TARGET_DIR="public";
-          elif [ -d ".output/public" ]; then TARGET_DIR=".output/public";
           else TARGET_DIR="dist"; mkdir -p dist; fi
           
           mkdir -p $GITHUB_WORKSPACE/deploy_dist
