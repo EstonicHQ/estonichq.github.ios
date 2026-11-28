@@ -31,7 +31,6 @@ jobs:
 
       - name: Auto-Detect Subfolder and Install
         run: |
-          # Find the folder containing package.json
           SUBFOLDER=$(find . -name "package.json" ! -path "*/node_modules/*" -exec dirname {} \;)
           echo "FOUND_SUBFOLDER=$SUBFOLDER" >> $GITHUB_ENV
           cd "$SUBFOLDER"
@@ -42,26 +41,18 @@ jobs:
           cd ${{ env.FOUND_SUBFOLDER }}
           npm run build
 
-      - name: Prepare Assets and 404 Routing
+      - name: Prepare Assets for GitHub Pages
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
-          TARGET_DIR=""
-          if [ -d "dist" ]; then TARGET_DIR="dist";
-          elif [ -d "build" ]; then TARGET_DIR="build";
-          elif [ -d "public" ]; then TARGET_DIR="public";
-          else TARGET_DIR="dist"; mkdir -p dist; fi
-          
-          # Create fallback routing file
-          if [ -f "$TARGET_DIR/index.html" ]; then
-            cp "$TARGET_DIR/index.html" "$TARGET_DIR/404.html"
-          elif [ -f "index.html" ]; then
-            cp index.html "$TARGET_DIR/404.html"
-            cp index.html "$TARGET_DIR/index.html"
+          # TanStack Start outputs static assets into .output/public
+          if [ -d ".output/public" ]; then
+            mkdir -p $GITHUB_WORKSPACE/deploy_dist
+            cp -r .output/public/* $GITHUB_WORKSPACE/deploy_dist/
+            cp $GITHUB_WORKSPACE/deploy_dist/index.html $GITHUB_WORKSPACE/deploy_dist/404.html 2>/dev/null || true
+          else
+            echo "Error: Static assets not found in .output/public"
+            exit 1
           fi
-          
-          # Move build output to the root repository runner folder
-          mkdir -p $GITHUB_WORKSPACE/deploy_dist
-          cp -r "$TARGET_DIR"/* $GITHUB_WORKSPACE/deploy_dist/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
