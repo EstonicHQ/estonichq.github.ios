@@ -32,15 +32,33 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build
+      - name: Build Application
         run: npm run build
 
-      - name: Check Directories
+      - name: Prepare Assets and 404 Routing
         run: |
-          if [ -d "dist" ]; then echo "Found dist folder"; elif [ -d "build" ]; then echo "Found build folder" && mv build dist; else echo "Neither found, creating empty fallback" && mkdir dist; fi
-
-      - name: Create 404 Routing Fallback
-        run: cp dist/index.html dist/404.html
+          TARGET_DIR=""
+          if [ -d "dist" ]; then TARGET_DIR="dist";
+          elif [ -d "build" ]; then TARGET_DIR="build";
+          elif [ -d "public" ]; then TARGET_DIR="public";
+          else
+            echo "No standard folder found, making a fallback root"
+            mkdir -p dist
+            TARGET_DIR="dist"
+          fi
+          
+          # Find where index.html actually went and copy it to 404.html
+          if [ -f "$TARGET_DIR/index.html" ]; then
+            cp "$TARGET_DIR/index.html" "$TARGET_DIR/404.html"
+          elif [ -f "index.html" ]; then
+            cp index.html "$TARGET_DIR/404.html"
+            cp index.html "$TARGET_DIR/index.html"
+          fi
+          
+          # Move everything into a uniform folder for upload
+          if [ "$TARGET_DIR" != "dist" ]; then
+            mv "$TARGET_DIR"/* dist/ 2>/dev/null || true
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
