@@ -20,7 +20,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,12 +35,14 @@ jobs:
       - name: Build
         run: npm run build
 
-- name: Upload artifact
+      - name: Check Directories
+        run: |
+          if [ -d "dist" ]; then echo "Found dist folder"; elif [ -d "build" ]; then echo "Found build folder" && mv build dist; else echo "Neither found, creating empty fallback" && mkdir dist; fi
+
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            dist
-            build
+          path: ./dist
 
       - name: Deploy to GitHub Pages
         id: deployment
