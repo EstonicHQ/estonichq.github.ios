@@ -4,7 +4,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AuthShell, FormError } from "@/components/AuthShell";
 import { requestPasswordReset, signIn } from "@/lib/auth";
 import { SignupWizard } from "@/components/SignupWizard";
@@ -48,18 +47,13 @@ function AuthPage() {
 
   return (
     <AuthShell title="Welcome to Estonic ID" subtitle="One account for every Estonic product.">
-      <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="signin">Sign in</TabsTrigger>
-          <TabsTrigger value="signup">Create account</TabsTrigger>
-        </TabsList>
-        <TabsContent value="signin" className="mt-6">
-          <SignInForm onForgot={() => setMode("forgot")} />
-        </TabsContent>
-        <TabsContent value="signup" className="mt-6">
-          <SignupWizard />
-        </TabsContent>
-      </Tabs>
+      {mode === "signin" ? <SignInForm onForgot={() => setMode("forgot")} /> : <SignupWizard />}
+      <p className="mt-4 text-center text-sm text-primary">
+        {mode === "signin" ? "Don't Have an Account? " : "Already Have an Account? "}
+        <button type="button" className="font-medium underline-offset-4 hover:underline" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
+          {mode === "signin" ? "Create One" : "Sign In"}
+        </button>
+      </p>
     </AuthShell>
   );
 }
