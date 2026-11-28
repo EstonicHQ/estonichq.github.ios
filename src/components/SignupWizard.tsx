@@ -61,7 +61,7 @@ export function SignupWizard() {
     + [username, displayName].filter((v) => v.trim().length > 0).length + (step === 3 ? 1 : 0);
 
   return <div className="space-y-6">
-    <ProgressHeader name="Create account progress" value={filled} max={7} label={['Account', 'Profile', 'Verification'][step - 1] ?? 'Account'} />
+    <ProgressHeader name="Create account progress" value={filled} max={7} />
     {step < 3 ? <form onSubmit={next} className="space-y-4">
       {step === 1 ? <>
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required /></div>

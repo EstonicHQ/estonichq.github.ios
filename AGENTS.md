@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- AuthShell's optional branded header serves sign-in and creation only; other account views retain their existing header. Why: branding changes must not alter password recovery or profile screens.
+- AuthShell's optional branded layout serves sign-in and creation only and positions their shared ProgressHeader at the box's top; other account views retain their existing layout. Why: presentation changes must not alter password recovery or profile screens.
 
 - Username sign-in resolves the email inside the `signInWithUsername` server function and returns only session tokens; never add a browser-callable username→email lookup. Why: it would let anyone harvest account emails.
 - Profiles (`public.profiles`) are created by the `on_auth_user_created` trigger from sign-up metadata (`username`, `display_name`), not by client inserts. Why: the client has no session until email confirmation, so client-side creation silently fails.

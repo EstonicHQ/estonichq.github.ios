@@ -93,6 +93,8 @@
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.623 0.188 259.8);
+  --account-progress-gradient: linear-gradient(90deg, oklch(0.76 0.14 242), oklch(0.64 0.21 258), var(--primary));
+  --account-progress-glow: 0 2px 12px oklch(0.64 0.21 258 / 55%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -128,6 +130,8 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
+  --account-progress-gradient: linear-gradient(90deg, oklch(0.8 0.12 242), oklch(0.7 0.18 258), var(--primary));
+  --account-progress-glow: 0 2px 14px oklch(0.7 0.18 258 / 65%);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -159,6 +163,10 @@
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-7px); }
   40%, 80% { transform: translateX(7px); }
+}
+.account-progress-fill {
+  background: var(--account-progress-gradient);
+  box-shadow: var(--account-progress-glow);
 }
 .code-shake { animation: code-shake 360ms ease-in-out; }
 @media (prefers-reduced-motion: reduce) {

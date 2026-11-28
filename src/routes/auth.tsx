@@ -81,7 +81,7 @@ function SignInForm({ onForgot }: { onForgot: () => void }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <ProgressHeader name="Sign in progress" value={(identifier.length > 0 ? 1 : 0) + (password.length > 0 ? 1 : 0)} max={2} label="Account" />
+      <ProgressHeader name="Sign in progress" value={(identifier.length > 0 ? 1 : 0) + (password.length > 0 ? 1 : 0)} max={2} />
       <div className="space-y-2">
         <Label htmlFor="identifier">Email or username</Label>
         <Input id="identifier" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
