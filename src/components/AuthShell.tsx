@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string | undefined; children: ReactNode }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-10 pt-28">
       <Link to="/" className="mb-8 text-sm font-semibold tracking-tight text-foreground">
         Estonic ID
       </Link>

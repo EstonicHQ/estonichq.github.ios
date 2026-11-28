@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormError } from '@/components/AuthShell';
+import { ProgressHeader } from './ProgressHeader';
 import { ProfilePicturePicker } from './ProfilePicturePicker';
 import { checkUsernameAvailability } from '@/lib/auth';
 import { validateSignUpInput } from '@/lib/auth-types';
@@ -60,15 +61,7 @@ export function SignupWizard() {
     + [username, displayName].filter((v) => v.trim().length > 0).length + (step === 3 ? 1 : 0);
 
   return <div className="space-y-6">
-    <div className="space-y-2">
-      <div className="flex items-center gap-3">
-        <div role="progressbar" aria-label="Create account progress" aria-valuemin={0} aria-valuemax={7} aria-valuenow={filled} className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${(filled / 7) * 100}%` }} />
-        </div>
-        <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{filled}/7</span>
-      </div>
-      <p className="text-center text-sm font-medium" aria-live="polite">{['Account', 'Profile', 'Verification'][step - 1]}</p>
-    </div>
+    <ProgressHeader name="Create account progress" value={filled} max={7} label={['Account', 'Profile', 'Verification'][step - 1] ?? 'Account'} />
     {step < 3 ? <form onSubmit={next} className="space-y-4">
       {step === 1 ? <>
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
