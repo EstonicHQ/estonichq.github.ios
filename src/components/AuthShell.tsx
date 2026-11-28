@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import estonicLogo from "@/assets/estonic-logo.png.asset.json";
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string | undefined; children: ReactNode }) {
+export function AuthShell({ title, subtitle, branded = false, children }: { title: string; subtitle?: string | undefined; branded?: boolean; children: ReactNode }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-10 pt-28">
-      <Link to="/" className="mb-8 text-sm font-semibold tracking-tight text-foreground">
+      {!branded ? <Link to="/" className="mb-8 text-sm font-semibold tracking-tight text-foreground">
         Estonic ID
-      </Link>
+      </Link> : null}
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm">
-        <h1 className="text-xl font-semibold tracking-tight text-card-foreground">{title}</h1>
+        {branded ? <Link to="/" aria-label="Estonic home" className="mx-auto mb-6 block w-36">
+          <img src={estonicLogo.url} alt="Estonic" width={677} height={181} className="h-auto w-full" />
+        </Link> : null}
+        <h1 className={`text-xl font-semibold text-card-foreground ${branded ? "text-center" : "tracking-tight"}`}>{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>
       </div>

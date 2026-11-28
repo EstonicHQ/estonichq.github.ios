@@ -46,7 +46,7 @@ function AuthPage() {
   }
 
   return (
-    <AuthShell title="Welcome to Estonic ID" subtitle="One account for every Estonic product.">
+    <AuthShell branded title={mode === "signin" ? "Log Into Estonic" : "Create Your Estonic Account"}>
       {mode === "signin" ? <SignInForm onForgot={() => setMode("forgot")} /> : <SignupWizard />}
       <p className="mt-4 text-center text-sm text-primary">
         {mode === "signin" ? "Don't Have an Account? " : "Already Have an Account? "}
