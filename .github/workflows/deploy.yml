@@ -39,6 +39,9 @@ jobs:
         run: |
           if [ -d "dist" ]; then echo "Found dist folder"; elif [ -d "build" ]; then echo "Found build folder" && mv build dist; else echo "Neither found, creating empty fallback" && mkdir dist; fi
 
+      - name: Create 404 Routing Fallback
+        run: cp dist/index.html dist/404.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
