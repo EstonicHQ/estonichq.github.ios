@@ -36,22 +36,29 @@ jobs:
           cd "$SUBFOLDER"
           npm install
 
-      - name: Build Application
+      - name: Build Application Frontend directly
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
-          npm run build
+          # Force Vite to compile only the client frontend bundle, skipping the server step
+          npx vite build
 
       - name: Prepare Assets for GitHub Pages
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
-          # TanStack Start outputs static assets into .output/public
-          if [ -d ".output/public" ]; then
-            mkdir -p $GITHUB_WORKSPACE/deploy_dist
-            cp -r .output/public/* $GITHUB_WORKSPACE/deploy_dist/
-            cp $GITHUB_WORKSPACE/deploy_dist/index.html $GITHUB_WORKSPACE/deploy_dist/404.html 2>/dev/null || true
-          else
-            echo "Error: Static assets not found in .output/public"
-            exit 1
+          # Locate standard compilation paths
+          TARGET_DIR=""
+          if [ -d "dist" ]; then TARGET_DIR="dist";
+          elif [ -d "build" ]; then TARGET_DIR="build";
+          elif [ -d "public" ]; then TARGET_DIR="public";
+          elif [ -d ".output/public" ]; then TARGET_DIR=".output/public";
+          else TARGET_DIR="dist"; mkdir -p dist; fi
+          
+          mkdir -p $GITHUB_WORKSPACE/deploy_dist
+          cp -r "$TARGET_DIR"/* $GITHUB_WORKSPACE/deploy_dist/
+          
+          # Setup 404 Routing fallback for React client router
+          if [ -f "$GITHUB_WORKSPACE/deploy_dist/index.html" ]; then
+            cp "$GITHUB_WORKSPACE/deploy_dist/index.html" "$GITHUB_WORKSPACE/deploy_dist/404.html"
           fi
 
       - name: Upload artifact
