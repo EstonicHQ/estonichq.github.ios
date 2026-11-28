@@ -29,25 +29,29 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
-        run: npm install
+      - name: Auto-Detect Subfolder and Install
+        run: |
+          # Find the folder containing package.json
+          SUBFOLDER=$(find . -name "package.json" ! -path "*/node_modules/*" -exec dirname {} \;)
+          echo "FOUND_SUBFOLDER=$SUBFOLDER" >> $GITHUB_ENV
+          cd "$SUBFOLDER"
+          npm install
 
       - name: Build Application
-        run: npm run build
+        run: |
+          cd ${{ env.FOUND_SUBFOLDER }}
+          npm run build
 
       - name: Prepare Assets and 404 Routing
         run: |
+          cd ${{ env.FOUND_SUBFOLDER }}
           TARGET_DIR=""
           if [ -d "dist" ]; then TARGET_DIR="dist";
           elif [ -d "build" ]; then TARGET_DIR="build";
           elif [ -d "public" ]; then TARGET_DIR="public";
-          else
-            echo "No standard folder found, making a fallback root"
-            mkdir -p dist
-            TARGET_DIR="dist"
-          fi
+          else TARGET_DIR="dist"; mkdir -p dist; fi
           
-          # Find where index.html actually went and copy it to 404.html
+          # Create fallback routing file
           if [ -f "$TARGET_DIR/index.html" ]; then
             cp "$TARGET_DIR/index.html" "$TARGET_DIR/404.html"
           elif [ -f "index.html" ]; then
@@ -55,15 +59,14 @@ jobs:
             cp index.html "$TARGET_DIR/index.html"
           fi
           
-          # Move everything into a uniform folder for upload
-          if [ "$TARGET_DIR" != "dist" ]; then
-            mv "$TARGET_DIR"/* dist/ 2>/dev/null || true
-          fi
+          # Move build output to the root repository runner folder
+          mkdir -p $GITHUB_WORKSPACE/deploy_dist
+          cp -r "$TARGET_DIR"/* $GITHUB_WORKSPACE/deploy_dist/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./deploy_dist
 
       - name: Deploy to GitHub Pages
         id: deployment
