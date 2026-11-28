@@ -36,11 +36,10 @@ jobs:
           cd "$SUBFOLDER"
           npm install
 
-      - name: Build Application Frontend
+      - name: Build Static Application
         run: |
           cd ${{ env.FOUND_SUBFOLDER }}
-          # Force Vite to compile only the client frontend bundle, skipping the server step
-          npx vite build --ssr false
+          npx vite build
 
       - name: Prepare Assets for GitHub Pages
         run: |
@@ -54,7 +53,7 @@ jobs:
           mkdir -p $GITHUB_WORKSPACE/deploy_dist
           cp -r "$TARGET_DIR"/* $GITHUB_WORKSPACE/deploy_dist/
           
-          # Setup 404 Routing fallback for React client router
+          # Setup 404 Routing fallback for the router
           if [ -f "$GITHUB_WORKSPACE/deploy_dist/index.html" ]; then
             cp "$GITHUB_WORKSPACE/deploy_dist/index.html" "$GITHUB_WORKSPACE/deploy_dist/404.html"
           fi
