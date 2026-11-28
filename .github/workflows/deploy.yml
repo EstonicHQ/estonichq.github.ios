@@ -21,10 +21,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     
-    defaults:
-      run:
-        working-directory: ./estonichq.github.io
-    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,7 +39,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./estonichq.github.io/dist
+          path: ./dist
 
       - name: Deploy to GitHub Pages
         id: deployment
